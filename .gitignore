@@ -1,0 +1,5 @@
+config.json
+sounds/
+NAudio.dll
+*.zip
+*.log
