@@ -36,6 +36,7 @@
 
 ## Участники (Contributors)
 
-- **Автор проекта** — идея, дизайн-направление, тестирование и публикация.
+- **[@ArmenSwerMOnta](https://github.com/ArmenSwerMOnta)** — автор проекта, идея, дизайн-направление, тестирование и публикация.
+- **[@Werfy-ser](https://github.com/Werfy-ser)** — соавтор и контрибьютор.
 - **Antigravity (Google DeepMind)** — соавтор и разработка (архитектура, DSP-движок Hard Bass / Voice Changer / микшер, интеграция MyInstants, UI и оптимизация).
 
