@@ -31,3 +31,11 @@
 ```
 
 Скрипт автоматически скачает официальную `NAudio 1.10.0` (`net35`), соберёт однофайловый `SoundPro.exe` через встроенный компилятор `csc.exe` (.NET Framework 4.8) и вошьёт `NAudio.dll`, `SoundPro.ico` и `SoundProLogo.png` внутрь.
+
+---
+
+## Участники (Contributors)
+
+- **Автор проекта** — идея, дизайн-направление, тестирование и публикация.
+- **Antigravity (Google DeepMind)** — соавтор и разработка (архитектура, DSP-движок Hard Bass / Voice Changer / микшер, интеграция MyInstants, UI и оптимизация).
+
