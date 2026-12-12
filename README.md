@@ -29,8 +29,9 @@
   - **3-полосный EQ** (`Bass`, `Mid`, `Treble`, `-12…+12 dB`).
   - **Hard Bass Booster**: пресеты *Light*, *Club*, *Hard Bass*, *Nuclear* + Low Shelf Boost (`+24 dB`), Sub Punch 58 Гц (`+18 dB`), Cutoff Hz и Drive.
   - **Voice Changer**: пресеты *Chipmunk*, *Demon*, *Robot*, *Radio*, *Cave*, *Anonymous* + Ring Mod, Radio Bandpass, Echo и Distortion.
-- **Встроенный MyInstants**:
-  - Прямой импорт звуков по ссылке с `myinstants.com`, поиск, **Тренды RU**, прослушка и сохранение прямо в Soundboard (встроенный прокси внутри `SoundPro.exe`).
+- **Встроенный каталог звуковых эффектов и мемных кнопок**:
+  - 10 готовых категорий (*Звуковые эффекты*, *Тренды RU*, *Мемы*, *Популярные*, *Игры*, *Реакции*, *Пранки*, *Аниме*, *Музыка*, *Новые*).
+  - Живой поиск по всей базе звуков, постраничная подгрузка (**Загрузить ещё**), мгновенная прослушка, добавление по прямой ссылке и пакетное добавление (**Добавить все в Soundboard**).
 - **Нативное Windows-приложение (`SoundPro.exe`)**:
   - Тёмный заголовок окна Windows, встроенный WebView2-хост (`host/SoundProHost.cs`) и многоразмерная монохромная 3D-иконка `SoundPro.ico`.
 
