@@ -393,6 +393,7 @@ namespace SoundProHost
     {
         private readonly string rootDir;
         private readonly string configPath;
+        private readonly string soundsDir;
         private readonly HttpListener listener;
         private readonly int port;
         private volatile bool running;
@@ -403,18 +404,30 @@ namespace SoundProHost
         {
             this.rootDir = rootDir;
             this.configPath = configPath;
-            this.port = FindFreePort();
+            this.soundsDir = Path.Combine(Path.GetDirectoryName(configPath) ?? rootDir, "sounds");
+            try { if (!Directory.Exists(this.soundsDir)) Directory.CreateDirectory(this.soundsDir); } catch { }
+            this.port = FindPreferredOrFreePort(18945);
             listener = new HttpListener();
             listener.Prefixes.Add(BaseUrl);
         }
 
-        private static int FindFreePort()
+        private static int FindPreferredOrFreePort(int preferred)
         {
-            var l = new TcpListener(IPAddress.Loopback, 0);
-            l.Start();
-            int p = ((IPEndPoint)l.LocalEndpoint).Port;
-            l.Stop();
-            return p;
+            try
+            {
+                var test = new TcpListener(IPAddress.Loopback, preferred);
+                test.Start();
+                test.Stop();
+                return preferred;
+            }
+            catch
+            {
+                var l = new TcpListener(IPAddress.Loopback, 0);
+                l.Start();
+                int p = ((IPEndPoint)l.LocalEndpoint).Port;
+                l.Stop();
+                return p;
+            }
         }
 
         public void Start()
@@ -453,6 +466,59 @@ namespace SoundProHost
             try
             {
                 string rawPath = ctx.Request.RawUrl ?? "/";
+
+                // Persistent local audio upload & serving (saved in sounds\ next to SoundPro.exe)
+                if (rawPath.StartsWith("/api/sounds/upload", StringComparison.OrdinalIgnoreCase) && ctx.Request.HttpMethod == "POST")
+                {
+                    try
+                    {
+                        string ext = ".mp3";
+                        int ei = rawPath.IndexOf("ext=", StringComparison.OrdinalIgnoreCase);
+                        if (ei >= 0)
+                        {
+                            string rawExt = Uri.UnescapeDataString(rawPath.Substring(ei + 4).Split('&')[0]).Trim().ToLowerInvariant();
+                            if (rawExt == ".mp3" || rawExt == ".wav" || rawExt == ".ogg" || rawExt == ".flac" || rawExt == ".m4a" || rawExt == ".aac")
+                                ext = rawExt;
+                        }
+                        if (!Directory.Exists(soundsDir)) Directory.CreateDirectory(soundsDir);
+                        string fileName = Guid.NewGuid().ToString("N") + ext;
+                        string destPath = Path.Combine(soundsDir, fileName);
+                        using (var fs = File.Create(destPath))
+                        {
+                            ctx.Request.InputStream.CopyTo(fs);
+                        }
+                        string respJson = "{\"url\":\"/api/sounds/" + fileName + "\"}";
+                        byte[] respBytes = Encoding.UTF8.GetBytes(respJson);
+                        ctx.Response.ContentType = "application/json; charset=utf-8";
+                        ctx.Response.ContentLength64 = respBytes.Length;
+                        ctx.Response.OutputStream.Write(respBytes, 0, respBytes.Length);
+                    }
+                    catch
+                    {
+                        ctx.Response.StatusCode = 500;
+                    }
+                    ctx.Response.Close();
+                    return;
+                }
+
+                if (rawPath.StartsWith("/api/sounds/", StringComparison.OrdinalIgnoreCase))
+                {
+                    string fileName = Path.GetFileName(rawPath.Split('?')[0].Substring("/api/sounds/".Length));
+                    string fullAudio = Path.Combine(soundsDir, fileName);
+                    if (!string.IsNullOrEmpty(fileName) && File.Exists(fullAudio))
+                    {
+                        byte[] audioBytes = File.ReadAllBytes(fullAudio);
+                        ctx.Response.ContentType = GetMime(fullAudio);
+                        ctx.Response.ContentLength64 = audioBytes.Length;
+                        ctx.Response.OutputStream.Write(audioBytes, 0, audioBytes.Length);
+                    }
+                    else
+                    {
+                        ctx.Response.StatusCode = 404;
+                    }
+                    ctx.Response.Close();
+                    return;
+                }
 
                 // Persistent JSON settings API (config.json next to SoundPro.exe)
                 if (rawPath.StartsWith("/api/config", StringComparison.OrdinalIgnoreCase))
@@ -590,6 +656,12 @@ namespace SoundProHost
                 case ".ico": return "image/x-icon";
                 case ".json": return "application/json";
                 case ".wasm": return "application/wasm";
+                case ".mp3": return "audio/mpeg";
+                case ".wav": return "audio/wav";
+                case ".ogg": return "audio/ogg";
+                case ".flac": return "audio/flac";
+                case ".m4a": return "audio/mp4";
+                case ".aac": return "audio/aac";
                 default: return "application/octet-stream";
             }
         }
